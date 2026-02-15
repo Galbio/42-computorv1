@@ -1,6 +1,6 @@
 #include "computer.h"
 
-static void solve_delta_zero(poly_infos_t *poly, poly_result_t *dest, int double_coef)
+static void solve_delta_zero(unknown_var_t *poly, poly_result_t *dest, int double_coef)
 {
 	double solution = -(poly[1].double_coef / (2 * poly[2].double_coef));
 
@@ -19,7 +19,7 @@ static void solve_delta_zero(poly_infos_t *poly, poly_result_t *dest, int double
 	dest->response = sol_nodes;
 }
 
-static void solve_delta_positive(poly_infos_t *poly, poly_result_t *dest, double delta)
+static void solve_delta_positive(unknown_var_t *poly, poly_result_t *dest, double delta)
 {
 	dest->nb_solution = 2;
 	formula_node_t *sol_nodes = malloc(sizeof(formula_node_t) * 3);
@@ -33,7 +33,7 @@ static void solve_delta_positive(poly_infos_t *poly, poly_result_t *dest, double
 	dest->response = sol_nodes;
 }
 
-void solve_second_degree_poly(poly_infos_t *poly, poly_result_t *dest, int depth)
+void solve_second_degree_poly(unknown_var_t *poly, poly_result_t *dest, int depth)
 {
 	int double_coef = (poly[0].coef_is_double || poly[1].coef_is_double || poly[2].coef_is_double);
 	double delta = my_fpow(poly[1].double_coef, 2);

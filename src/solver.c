@@ -1,6 +1,6 @@
 #include "computer.h"
 
-int get_highest_poly(poly_infos_t *poly)
+int get_highest_poly(unknown_var_t *poly)
 {
 	int i = -1;
 	int max = 0;
@@ -12,7 +12,7 @@ int get_highest_poly(poly_infos_t *poly)
 	return (max);
 }
 
-static void solve_first_degree_poly(poly_infos_t *poly, formula_node_t *dest)
+static void solve_first_degree_poly(unknown_var_t *poly, formula_node_t *dest)
 {
 	int res_is_double = 0;
 
@@ -39,7 +39,7 @@ static void solve_first_degree_poly(poly_infos_t *poly, formula_node_t *dest)
 	return ;
 }
 
-static void choose_formula(poly_result_t *res, poly_infos_t *poly,
+static void choose_formula(poly_result_t *res, unknown_var_t *poly,
 		int level, int depth)
 {
 	if (level == 0) {
@@ -61,7 +61,38 @@ static void choose_formula(poly_result_t *res, poly_infos_t *poly,
 	}
 }
 
-poly_result_t *solve_polynomial(poly_infos_t **polys, int depth_level,
+static void fill_equation_res(unknown_var_t *polys, poly_result_t *res, int highest_poly)
+{
+	formula_node_t *form_res = malloc(sizeof(formula_node_t) * 2);
+
+	form_res[1].element_type = 0;
+	res->nb_solution = 1;
+	res->response = form_res;
+	if (highest_poly == 0) {
+		if (polys[0].coef_is_double)
+			formula_assign_real(form_res, polys[0].double_coef);
+		else
+			formula_assign_int(form_res, polys[0].int_coef);
+		return ;
+	}
+
+	int i = -1;
+	int size = 0;
+	form_res[0].element_type = FORMULA;
+	formula_node_t *sub_formula = NULL;
+	while (polys[++i].degree >= 0) {
+		if (!polys[i].int_coef)
+			continue ;
+
+		form_res = realloc(form_res, sizeof(formula_node_t) * (size + 1));
+		form_res[size].element_type = VARIABLE;
+		form_res[size].variable = polys[i];
+	}
+	form_res[0].value = sub_formula;
+	return ;
+}
+
+poly_result_t *solve_polynomial(unknown_var_t **polys, int depth_level,
 		int nb_parts, int highest_poly)
 {
 	poly_result_t *res = malloc(sizeof(poly_result_t));
@@ -76,16 +107,8 @@ poly_result_t *solve_polynomial(poly_infos_t **polys, int depth_level,
 		free_polys(polys);
 		return (res);
 	}
-	else if (nb_parts == 1 && highest_poly == 0) {
-		formula_node_t *form_res = malloc(sizeof(formula_node_t) * 2);
-		if (polys[0][0].coef_is_double)
-			formula_assign_real(form_res, polys[0][0].double_coef);
-		else
-			formula_assign_int(form_res, polys[0][0].int_coef);
-		form_res[1].element_type = 0;
-		res->response = form_res;
-		res->nb_solution = 1;
-		free_polys(polys);
+	else if (nb_parts == 1) {
+		fill_equation_res(polys[0], res, highest_poly);
 		return (res);
 	}
 

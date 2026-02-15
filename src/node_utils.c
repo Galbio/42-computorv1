@@ -84,6 +84,11 @@ int node_is_number(formula_node_t *node)
 	return (node->element_type == INTEGER || node->element_type == FLOAT);
 }
 
+int node_is_var(formula_node_t *node)
+{
+	return (node->element_type == VARIABLE || node->element_type == COMPLEX);
+}
+
 formula_node_t *create_double_formula_node(double nb)
 {
 	formula_node_t *dest = malloc(sizeof(formula_node_t) * 2);

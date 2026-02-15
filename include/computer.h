@@ -18,7 +18,10 @@
 #define BREAK_GROUP 2
 
 enum element_types {
-	VARIABLE = 1,
+	FORMULA = 1,
+	KNOWN_VAR,
+	VARIABLE,
+	COMPLEX,
 	INTEGER,
 	FLOAT,
 	OPERATOR,
@@ -34,27 +37,23 @@ struct variable_s {
 
 struct unknown_var_s {
 	char *name;
+	int	degree;
 	int coef_is_double;
-	int degree;
+	int int_coef;
+	double double_coef;
 };
 
 struct formula_node_s {
 	int element_type;
 	union {
-		int symbol;
+		char symbol;
 		long int num;
 		double real;
-		struct variable_s *variable;
+		struct variable_s *known_var;
+		struct unknown_var_s variable;
+		struct formula_node_s *value;
 		char *str;
 	};
-};
-
-struct poly_infos_s {
-	int	degree;
-	int coef_is_double;
-	int int_coef;
-	double double_coef;
-	int must_print;
 };
 
 struct poly_result_s {
@@ -66,7 +65,7 @@ struct poly_result_s {
 
 typedef struct formula_node_s formula_node_t;
 typedef struct variable_s variable_t;
-typedef struct poly_infos_s poly_infos_t;
+typedef struct unknown_var_s unknown_var_t;
 typedef struct poly_result_s poly_result_t;
 
 int compute_formula(formula_node_t *formula);
@@ -76,10 +75,10 @@ formula_node_t **parse_elements(formula_node_t *elements);
 int check_formula_error(formula_node_t *formula);
 
 poly_result_t *solve_formula(formula_node_t *raw_elements);
-poly_result_t *solve_polynomial(poly_infos_t **polys, int depth_level,
+poly_result_t *solve_polynomial(unknown_var_t **polys, int depth_level,
 				int nb_parts, int highest_poly);
 
-poly_infos_t *group_polynomial(formula_node_t *elements);
+unknown_var_t *group_polynomial(formula_node_t *elements);
 
 
 int	compute_power(formula_node_t *middle);
@@ -93,10 +92,9 @@ int	compute_subtraction(formula_node_t *middle);
 //math utils
 int is_operator(char c);
 int my_pow(int nb, int exp);
-int my_fpow(double nb, int exp);
+double my_fpow(double nb, int exp);
 double my_sqrt(double nb);
 double my_fabs(double n);
-int node_is_number(formula_node_t *node);
 
 
 //string utils
@@ -117,6 +115,7 @@ void delete_nodes(formula_node_t *start, int n, int size);
 int join_nodes(formula_node_t *start, formula_node_t *to_add);
 int get_parenthesis_len(formula_node_t *start);
 int node_is_number(formula_node_t *node);
+int node_is_var(formula_node_t *node);
 
 void formula_assign_symbol(formula_node_t *node, int elem_type, int op);
 void formula_assign_real(formula_node_t *node, double nb);
@@ -126,14 +125,14 @@ formula_node_t *create_double_formula_node(double nb);
 formula_node_t *create_int_formula_node(int nb);
 
 //solvers
-int get_highest_poly(poly_infos_t *poly);
-void solve_second_degree_poly(poly_infos_t *poly, poly_result_t *dest, int depth);
+int get_highest_poly(unknown_var_t *poly);
+void solve_second_degree_poly(unknown_var_t *poly, poly_result_t *dest, int depth);
 
 //frees
-void free_polys(poly_infos_t **polys);
+void free_polys(unknown_var_t **polys);
 
 void display_formula_nodes(formula_node_t *nodes, int newline);
 void display_formula_nodes_list(formula_node_t **list, int newline);
-void display_polynomials(poly_infos_t *polys);
+void display_polynomials(unknown_var_t *polys);
 
 #endif

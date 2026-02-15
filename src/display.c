@@ -6,8 +6,18 @@ void	display_formula_nodes(formula_node_t *nodes, int newline)
 	while (nodes[++i].element_type) {
 		if (nodes[i].element_type == OPERATOR)
 			printf("%c", nodes[i].symbol);
-		/*else if (nodes[i].element_type == VARIABLE)
-			printf("%s", nodes[i].var_name);*/
+		else if (nodes[i].element_type == KNOWN_VAR)
+			printf("%s", nodes[i].known_var->var_name);
+		else if (nodes[i].element_type == VARIABLE) {
+			int degree = nodes[i].variable.degree;
+			if (nodes[i].variable.coef_is_double)
+				printf("%g", nodes[i].variable.double_coef);
+			else
+				printf("%d", nodes[i].variable.int_coef);
+			printf("X");
+			if (degree != 1)
+				printf("^%d", degree);
+		}
 		else if (nodes[i].element_type == NAME)
 			printf("%s", nodes[i].str);
 		else if (nodes[i].element_type == INTEGER)
@@ -35,7 +45,7 @@ void display_formula_nodes_list(formula_node_t **list, int newline)
 		printf("\n");
 }
 
-static void	print_poly_coef(poly_infos_t *poly, int must_print)
+static void	print_poly_coef(unknown_var_t *poly, int must_print)
 {
 	if (poly->coef_is_double) {
 		double coef = my_fabs(poly->double_coef);
@@ -51,7 +61,7 @@ static void	print_poly_coef(poly_infos_t *poly, int must_print)
 	}
 }
 
-void	display_polynomials(poly_infos_t *polys)
+void	display_polynomials(unknown_var_t *polys)
 {
 	int size = 0;
 	int first_print = 1;

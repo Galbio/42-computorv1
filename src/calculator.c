@@ -18,6 +18,23 @@ static int integrate_sub_formula(formula_node_t *sub_formula, formula_node_t *fo
 	return (added_len);
 }
 
+static int develop_variables(formula_node_t *formula, int *og_size)
+{
+	int i = -1;
+
+	while (++i < *og_size) {
+		if (formula[i].element_type == KNOWN_VAR) {
+			formula_node_t *to_add = formula[i].known_var->value;
+			delete_nodes(formula + i, 1, -1);
+			int added_len = join_nodes(formula + i, to_add);
+			if (added_len == -1)
+				return (1);
+			*og_size += added_len - 1;
+		}
+	}
+	return (0);
+}
+
 static int develop_parenthesis(formula_node_t *formula, int *og_size)
 {
 	int i = -1;
@@ -115,15 +132,24 @@ static int develop_add_and_sub(formula_node_t *formula, int *og_size)
 int compute_formula(formula_node_t *formula)
 {
 	int size = 0;
-	int res = 0;
 	
 	while (formula[size].element_type)
 		size++;
 
-	res += develop_parenthesis(formula, &size);
-	res += develop_exponents(formula, &size);
-	res += develop_mult_and_div(formula, &size);
-	res += develop_add_and_sub(formula, &size);
-
-	return (res);
+	while (1) {
+		int old_size = size;
+		if (develop_variables(formula, &size))
+			return (1);
+		if (develop_parenthesis(formula, &size))
+			return (1);
+		if (develop_exponents(formula, &size))
+			return (1);
+		if (develop_mult_and_div(formula, &size))
+			return (1);
+		if (develop_add_and_sub(formula, &size))
+			return (1);
+		if (size == old_size)
+			break ;
+	}
+	return (0);
 }

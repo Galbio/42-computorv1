@@ -14,7 +14,7 @@ static unsigned int	get_group_size(formula_node_t *start)
 }
 
 void	update_poly_coef(formula_node_t *start, size_t *i,
-		int is_multiplying, poly_infos_t *holder)
+		int is_multiplying, unknown_var_t *holder)
 {
 	double cur_value;
 
@@ -41,7 +41,7 @@ void	update_poly_coef(formula_node_t *start, size_t *i,
 }
 
 int	get_group_polynomial(formula_node_t *start, unsigned int size,
-		poly_infos_t *holder)
+		unknown_var_t *holder)
 {
 	int	cur_poly = 0;
 	size_t i = 0;
@@ -49,7 +49,7 @@ int	get_group_polynomial(formula_node_t *start, unsigned int size,
 	int last_op = 0;
 	int	is_multiplying = 1;
 
-	*holder = (poly_infos_t){0, 0, 1, 1.0, 1};
+	*holder = (unknown_var_t){NULL, 0, 0, 1, 1.0};
 	while (i < size) {
 		if (seeing_var && last_op == '^') {
 			cur_poly += start[i].num * is_multiplying;
@@ -73,26 +73,26 @@ int	get_group_polynomial(formula_node_t *start, unsigned int size,
 	return (cur_poly);
 }
 
-poly_infos_t *group_polynomial(formula_node_t *elements)
+unknown_var_t *group_polynomial(formula_node_t *elements)
 {
-	poly_infos_t *polynomial = malloc(sizeof(poly_infos_t));
+	unknown_var_t *polynomial = malloc(sizeof(unknown_var_t));
 	int	highest_poly = -1;
 	int	cur_sign = '+';
 	size_t i = 0;
 
-	poly_infos_t temp;
+	unknown_var_t temp;
 	while (elements[i].element_type) {
 		unsigned int group_size = get_group_size(elements + i);
 
 		int group_poly = get_group_polynomial(elements + i, group_size, &temp);
 		if (group_poly > highest_poly) {
-			polynomial = realloc(polynomial, sizeof(poly_infos_t) * (group_poly + 2));
+			polynomial = realloc(polynomial, sizeof(unknown_var_t) * (group_poly + 2));
 			if (!polynomial)
 				exit(0);
 			for (int i = highest_poly + 1; i <= group_poly; i++) {
-				polynomial[i] = (poly_infos_t){i, 0, 0, 0.0, 0};
+				polynomial[i] = (unknown_var_t){NULL, i, 0, 0, 0.0};
 			}
-			polynomial[group_poly + 1] = (poly_infos_t){-1, 0, 0, 0.0, 0};
+			polynomial[group_poly + 1] = (unknown_var_t){NULL, -1, 0, 0, 0.0};
 			highest_poly = group_poly;
 		}
 
@@ -101,7 +101,6 @@ poly_infos_t *group_polynomial(formula_node_t *elements)
 
 		polynomial[group_poly].coef_is_double |= temp.coef_is_double;
 		polynomial[group_poly].double_coef += temp.double_coef;
-		polynomial[group_poly].must_print = 1;
 		if (elements[i + group_size].element_type == 0)
 			break ;
 

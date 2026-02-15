@@ -45,13 +45,12 @@ void	add_name(formula_node_t *elements,
 	variable_t *var = get_var(name, 0);
 	if (var) {
 		free(name);
-		int i = -1;
-		while (var->value[++i].element_type)
-			dest[(*array_index)++] = var->value[i];
+		dest[*array_index].element_type = KNOWN_VAR;
+		dest[(*array_index)++].known_var = var;
 		return ;
 	}
-	elements->element_type = VARIABLE;
-	dest[(*array_index)++] = *elements;
+	dest[*array_index].element_type = VARIABLE;
+	dest[(*array_index)++].variable = (unknown_var_t){elements->str, 1, 0, 1, 1.0};
 	if (!(elements[1].element_type == OPERATOR &&
 			elements[1].symbol == '^')) {
 		formula_assign_symbol(dest + *array_index, OPERATOR, '^');
@@ -107,7 +106,7 @@ formula_node_t	**parse_elements(formula_node_t *elements)
 				continue ;
 			}
 			if ((elements[i].element_type == PARENTHESIS && elements[i].symbol == '(') ||
-				elements[i].element_type == VARIABLE)
+				elements[i].element_type == NAME)
 				formula_assign_symbol(dest[dest_index] + cur_array_index++, OPERATOR, '*');
 		}
 	}

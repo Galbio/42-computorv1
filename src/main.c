@@ -62,7 +62,7 @@ poly_result_t *solve_formula(formula_node_t *raw_elements)
 	}
 
 
-	poly_infos_t **polys = malloc(sizeof(poly_infos_t *) * (nb_parts + 1));
+	unknown_var_t **polys = malloc(sizeof(unknown_var_t *) * (nb_parts + 1));
 	if (!polys)
 		return (NULL);
 
@@ -91,7 +91,7 @@ poly_result_t *solve_formula(formula_node_t *raw_elements)
 		if (other_high_poly > highest_poly) {
 			polys[0] = realloc(polys[0], other_high_poly + 2);
 			for (int i = highest_poly; i <= other_high_poly; i++)
-				polys[0][i] = (poly_infos_t){i, 0, 0, 0.0, 0};
+				polys[0][i] = (unknown_var_t){NULL, i, 0, 0, 0.0};
 			polys[0][other_high_poly + 1].degree = -1;
 		}
 	}
@@ -99,13 +99,10 @@ poly_result_t *solve_formula(formula_node_t *raw_elements)
 	int i = -1;
 	if (nb_parts > 1) {
 		while (polys[1][++i].degree >= 0) {
-			polys[0][i].must_print |= polys[1][i].must_print;
 			polys[0][i].double_coef -= polys[1][i].double_coef;
 			polys[0][i].coef_is_double |= polys[1][i].coef_is_double;
 			polys[1][i].double_coef = 0;
-			polys[1][i].must_print = 0;
 		}
-		polys[1][0].must_print = 1;
 	}
 
 	i = -1;
